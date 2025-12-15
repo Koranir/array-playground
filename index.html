@@ -220,6 +220,67 @@
             .reset-counter-btn:hover {
                 background: #d84315;
             }
+
+            .rotate-controls {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                background: #f9f9f9;
+                padding: 10px;
+                border-radius: 5px;
+                border: 1px solid #ddd;
+            }
+
+            .rotate-input {
+                width: 50px;
+                padding: 5px;
+                border: 1px solid #ccc;
+                border-radius: 3px;
+                text-align: center;
+            }
+
+            .rotate-btn {
+                background: #9c27b0;
+                color: white;
+                border: none;
+                padding: 6px 10px;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 12px;
+                transition: background-color 0.3s;
+            }
+
+            .rotate-btn:hover {
+                background: #7b1fa2;
+            }
+
+            .status-bar {
+                background: linear-gradient(135deg, #e8f5e8 0%, #f0f8ff 100%);
+                border: 1px solid #ddd;
+                border-radius: 5px;
+                padding: 15px;
+                margin-top: 20px;
+                text-align: center;
+                font-weight: bold;
+                font-size: 16px;
+            }
+
+            .status-bar.sorted {
+                background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+                border-color: #28a745;
+                color: #155724;
+            }
+
+            .status-bar.not-sorted {
+                background: linear-gradient(135deg, #f8d7da 0%, #f1b0b7 100%);
+                border-color: #dc3545;
+                color: #721c24;
+            }
+
+            .status-icon {
+                font-size: 18px;
+                margin-right: 8px;
+            }
         </style>
     </head>
     <body>
@@ -228,32 +289,53 @@
 
             <div class="controls">
                 <div class="control-group">
-                    <label for="arrayLength">Array Length:</label>
-                    <input
-                        type="number"
-                        id="arrayLength"
-                        value="5"
-                        min="0"
-                        max="20"
-                    />
-                    <button onclick="resizeArray()">Resize</button>
+                    <div class="rotate-controls">
+                        <label for="arrayLength">Length:</label>
+                        <input
+                            type="number"
+                            id="arrayLength"
+                            class="rotate-input"
+                            value="5"
+                            min="0"
+                            max="20"
+                        />
+                        <button class="rotate-btn" onclick="resizeArray()">
+                            Resize
+                        </button>
+                    </div>
+                    <div class="rotate-controls">
+                        <label>Rotate:</label>
+                        <input
+                            type="number"
+                            id="rotateSteps"
+                            class="rotate-input"
+                            value="1"
+                            min="1"
+                        />
+                        <button class="rotate-btn" onclick="rotateLeft()">
+                            ← Left
+                        </button>
+                        <button class="rotate-btn" onclick="rotateRight()">
+                            Right →
+                        </button>
+                    </div>
                 </div>
 
                 <div class="control-group">
                     <button class="secondary" onclick="randomizeArray()">
-                        Randomize Values
+                        Randomize
                     </button>
                     <button class="secondary" onclick="shuffleArray()">
-                        Shuffle Array
+                        Shuffle
                     </button>
                     <button class="secondary" onclick="reverseArray()">
-                        Reverse Array
+                        Reverse
                     </button>
                     <button class="secondary" onclick="resetArray()">
-                        Reset to 0,1,2...
+                        Reset
                     </button>
                     <button class="secondary" onclick="clearArray()">
-                        Clear Array
+                        Clear
                     </button>
                 </div>
             </div>
@@ -264,7 +346,7 @@
                     <span class="swap-count" id="swapCount">0</span>
                 </span>
                 <button class="reset-counter-btn" onclick="resetSwapCounter()">
-                    Reset Counter
+                    Reset
                 </button>
             </div>
 
@@ -272,6 +354,11 @@
                 <div class="empty-message">
                     Array is empty. Set a length and click "Resize" to start!
                 </div>
+            </div>
+
+            <div class="status-bar" id="sortedStatus">
+                <span class="status-icon">🔍</span>
+                Array status will appear here
             </div>
 
             <div class="instructions">
@@ -293,6 +380,15 @@
                         <strong>Quick actions:</strong> Use the buttons to
                         randomize values (0-100), shuffle positions, reverse
                         order, reset to 0,1,2..., or clear the array
+                    </li>
+                    <li>
+                        <strong>Rotate operations:</strong> Use the rotate
+                        controls to shift elements left or right by a specified
+                        number of positions
+                    </li>
+                    <li>
+                        <strong>Status bar:</strong> Monitor if your array is
+                        sorted in real-time
                     </li>
                 </ul>
             </div>
@@ -357,6 +453,8 @@
                     elementContainer.appendChild(indexLabel);
                     container.appendChild(elementContainer);
                 });
+
+                updateSortedStatus();
             }
 
             function editElement(element, index) {
@@ -541,6 +639,44 @@
                 renderArray();
             }
 
+            function rotateLeft() {
+                if (arrayData.length === 0) {
+                    alert(
+                        "Please create an array first by setting a length and clicking Resize",
+                    );
+                    return;
+                }
+
+                const steps =
+                    parseInt(document.getElementById("rotateSteps").value) || 1;
+                const actualSteps = steps % arrayData.length;
+
+                for (let i = 0; i < actualSteps; i++) {
+                    const firstElement = arrayData.shift();
+                    arrayData.push(firstElement);
+                }
+                renderArray();
+            }
+
+            function rotateRight() {
+                if (arrayData.length === 0) {
+                    alert(
+                        "Please create an array first by setting a length and clicking Resize",
+                    );
+                    return;
+                }
+
+                const steps =
+                    parseInt(document.getElementById("rotateSteps").value) || 1;
+                const actualSteps = steps % arrayData.length;
+
+                for (let i = 0; i < actualSteps; i++) {
+                    const lastElement = arrayData.pop();
+                    arrayData.unshift(lastElement);
+                }
+                renderArray();
+            }
+
             function clearArray() {
                 arrayData = [];
                 document.getElementById("arrayLength").value = 0;
@@ -549,6 +685,31 @@
 
             function updateSwapCounter() {
                 document.getElementById("swapCount").textContent = swapCount;
+            }
+
+            function updateSortedStatus() {
+                const statusElement = document.getElementById("sortedStatus");
+
+                if (arrayData.length === 0) {
+                    statusElement.className = "status-bar";
+                    statusElement.innerHTML =
+                        '<span class="status-icon">🔍</span>Array status will appear here';
+                    return;
+                }
+
+                const isSorted = arrayData.every(
+                    (val, i, arr) => i === 0 || arr[i - 1] <= val,
+                );
+
+                if (isSorted) {
+                    statusElement.className = "status-bar sorted";
+                    statusElement.innerHTML =
+                        '<span class="status-icon">✅</span>Array is sorted in ascending order';
+                } else {
+                    statusElement.className = "status-bar not-sorted";
+                    statusElement.innerHTML =
+                        '<span class="status-icon">❌</span>Array is not sorted';
+                }
             }
 
             function resetSwapCounter() {
@@ -560,6 +721,7 @@
             document.addEventListener("DOMContentLoaded", function () {
                 initializeArray();
                 updateSwapCounter();
+                updateSortedStatus();
             });
         </script>
     </body>
