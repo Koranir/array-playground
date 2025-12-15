@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Array Playground</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 20px;
+                background-color: #f5f5f5;
+            }
+
+            .container {
+                background: white;
+                border-radius: 10px;
+                padding: 30px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            }
+
+            h1 {
+                text-align: center;
+                color: #333;
+                margin-bottom: 30px;
+            }
+
+            .controls {
+                display: flex;
+                gap: 15px;
+                margin-bottom: 30px;
+                flex-wrap: wrap;
+                align-items: center;
+            }
+
+            .control-group {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            button {
+                background: #4caf50;
+                color: white;
+                border: none;
+                padding: 10px 15px;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 14px;
+                transition: background-color 0.3s;
+            }
+
+            button:hover {
+                background: #45a049;
+            }
+
+            button.secondary {
+                background: #2196f3;
+            }
+
+            button.secondary:hover {
+                background: #1976d2;
+            }
+
+            input[type="number"] {
+                width: 60px;
+                padding: 8px;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                text-align: center;
+            }
+
+            .array-container {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                min-height: 80px;
+                padding: 20px;
+                border: 2px dashed #ddd;
+                border-radius: 8px;
+                background: #fafafa;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .array-element {
+                width: 60px;
+                height: 60px;
+                background: #2196f3;
+                color: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 8px;
+                cursor: pointer;
+                user-select: none;
+                transition: all 0.3s ease;
+                font-weight: bold;
+                font-size: 16px;
+                position: relative;
+                border: 3px solid transparent;
+                margin-bottom: 25px;
+            }
+
+            .array-element-container {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 5px;
+            }
+
+            .index-label {
+                font-size: 12px;
+                color: #666;
+                font-weight: normal;
+                user-select: none;
+                pointer-events: none;
+            }
+
+            .array-element:hover {
+                background: #1976d2;
+                transform: scale(1.05);
+            }
+
+            .array-element.dragging {
+                opacity: 0.5;
+                transform: rotate(5deg);
+            }
+
+            .array-element.drag-over {
+                border-color: #ff9800;
+                background: #ff9800;
+            }
+
+            .array-element.editing {
+                background: #4caf50;
+            }
+
+            .edit-input {
+                width: 50px;
+                height: 50px;
+                border: none;
+                background: transparent;
+                color: white;
+                text-align: center;
+                font-size: 16px;
+                font-weight: bold;
+                border-radius: 4px;
+            }
+
+            .edit-input:focus {
+                outline: 2px solid white;
+            }
+
+            .instructions {
+                margin-top: 20px;
+                padding: 15px;
+                background: #e3f2fd;
+                border-radius: 5px;
+                border-left: 4px solid #2196f3;
+            }
+
+            .instructions h3 {
+                margin-top: 0;
+                color: #1976d2;
+            }
+
+            .instructions ul {
+                margin: 10px 0;
+                padding-left: 20px;
+            }
+
+            .instructions li {
+                margin: 5px 0;
+            }
+
+            .empty-message {
+                color: #666;
+                font-style: italic;
+                text-align: center;
+                padding: 20px;
+            }
+
+            .swap-counter {
+                background: #f0f0f0;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+                padding: 15px;
+                margin-bottom: 20px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .swap-counter-text {
+                font-size: 16px;
+                color: #333;
+                font-weight: bold;
+            }
+
+            .swap-count {
+                color: #2196f3;
+                font-size: 18px;
+            }
+
+            .reset-counter-btn {
+                background: #ff5722;
+                color: white;
+                border: none;
+                padding: 8px 12px;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 12px;
+                transition: background-color 0.3s;
+            }
+
+            .reset-counter-btn:hover {
+                background: #d84315;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🔢 Array Playground</h1>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label for="arrayLength">Array Length:</label>
+                    <input
+                        type="number"
+                        id="arrayLength"
+                        value="5"
+                        min="0"
+                        max="20"
+                    />
+                    <button onclick="resizeArray()">Resize</button>
+                </div>
+
+                <div class="control-group">
+                    <button class="secondary" onclick="randomizeArray()">
+                        Randomize Values
+                    </button>
+                    <button class="secondary" onclick="shuffleArray()">
+                        Shuffle Array
+                    </button>
+                    <button class="secondary" onclick="reverseArray()">
+                        Reverse Array
+                    </button>
+                    <button class="secondary" onclick="resetArray()">
+                        Reset to 0,1,2...
+                    </button>
+                    <button class="secondary" onclick="clearArray()">
+                        Clear Array
+                    </button>
+                </div>
+            </div>
+
+            <div class="swap-counter">
+                <span class="swap-counter-text">
+                    Swaps performed:
+                    <span class="swap-count" id="swapCount">0</span>
+                </span>
+                <button class="reset-counter-btn" onclick="resetSwapCounter()">
+                    Reset Counter
+                </button>
+            </div>
+
+            <div class="array-container" id="arrayContainer">
+                <div class="empty-message">
+                    Array is empty. Set a length and click "Resize" to start!
+                </div>
+            </div>
+
+            <div class="instructions">
+                <h3>How to use:</h3>
+                <ul>
+                    <li>
+                        <strong>Change values:</strong> Click on any array
+                        element to edit its value
+                    </li>
+                    <li>
+                        <strong>Swap elements:</strong> Drag one element onto
+                        another to swap their positions
+                    </li>
+                    <li>
+                        <strong>Resize array:</strong> Change the length input
+                        and click "Resize"
+                    </li>
+                    <li>
+                        <strong>Quick actions:</strong> Use the buttons to
+                        randomize values (0-100), shuffle positions, reverse
+                        order, reset to 0,1,2..., or clear the array
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <script>
+            let arrayData = [];
+            let draggedElement = null;
+            let swapCount = 0;
+
+            // Initialize with a default array
+            function initializeArray() {
+                const length = parseInt(
+                    document.getElementById("arrayLength").value,
+                );
+                arrayData = Array.from({ length }, (_, i) => i);
+                renderArray();
+            }
+
+            function renderArray() {
+                const container = document.getElementById("arrayContainer");
+                container.innerHTML = "";
+
+                if (arrayData.length === 0) {
+                    container.innerHTML =
+                        '<div class="empty-message">Array is empty. Set a length and click "Resize" to start!</div>';
+                    return;
+                }
+
+                arrayData.forEach((value, index) => {
+                    // Create container for element + index label
+                    const elementContainer = document.createElement("div");
+                    elementContainer.className = "array-element-container";
+
+                    // Create the array element
+                    const element = document.createElement("div");
+                    element.className = "array-element";
+                    element.textContent = value;
+                    element.dataset.index = index;
+                    element.draggable = true;
+
+                    // Create index label
+                    const indexLabel = document.createElement("div");
+                    indexLabel.className = "index-label";
+                    indexLabel.textContent = `[${index}]`;
+
+                    // Click to edit
+                    element.addEventListener("click", () =>
+                        editElement(element, index),
+                    );
+
+                    // Drag and drop events
+                    element.addEventListener("dragstart", handleDragStart);
+                    element.addEventListener("dragover", handleDragOver);
+                    element.addEventListener("drop", handleDrop);
+                    element.addEventListener("dragend", handleDragEnd);
+                    element.addEventListener("dragenter", handleDragEnter);
+                    element.addEventListener("dragleave", handleDragLeave);
+
+                    // Append element and label to container
+                    elementContainer.appendChild(element);
+                    elementContainer.appendChild(indexLabel);
+                    container.appendChild(elementContainer);
+                });
+            }
+
+            function editElement(element, index) {
+                if (element.classList.contains("editing")) return;
+
+                element.classList.add("editing");
+                const currentValue = arrayData[index];
+
+                const input = document.createElement("input");
+                input.type = "number";
+                input.className = "edit-input";
+                input.value = currentValue;
+
+                element.textContent = "";
+                element.appendChild(input);
+                input.focus();
+                input.select();
+
+                function finishEdit() {
+                    const newValue = parseInt(input.value) || 0;
+                    arrayData[index] = newValue;
+                    element.classList.remove("editing");
+                    element.textContent = newValue;
+                }
+
+                input.addEventListener("blur", finishEdit);
+                input.addEventListener("keypress", (e) => {
+                    if (e.key === "Enter") {
+                        finishEdit();
+                    }
+                });
+            }
+
+            // Drag and Drop handlers
+            function handleDragStart(e) {
+                draggedElement = this;
+                this.classList.add("dragging");
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/html", this.outerHTML);
+            }
+
+            function handleDragOver(e) {
+                if (e.preventDefault) {
+                    e.preventDefault();
+                }
+                e.dataTransfer.dropEffect = "move";
+                return false;
+            }
+
+            function handleDragEnter(e) {
+                if (this !== draggedElement) {
+                    this.classList.add("drag-over");
+                }
+            }
+
+            function handleDragLeave(e) {
+                this.classList.remove("drag-over");
+            }
+
+            function handleDrop(e) {
+                if (e.stopPropagation) {
+                    e.stopPropagation();
+                }
+
+                if (draggedElement !== this) {
+                    const draggedIndex = parseInt(draggedElement.dataset.index);
+                    const targetIndex = parseInt(this.dataset.index);
+
+                    // Swap the values
+                    [arrayData[draggedIndex], arrayData[targetIndex]] = [
+                        arrayData[targetIndex],
+                        arrayData[draggedIndex],
+                    ];
+
+                    // Increment swap counter
+                    swapCount++;
+                    updateSwapCounter();
+
+                    renderArray();
+                }
+
+                return false;
+            }
+
+            function handleDragEnd(e) {
+                document.querySelectorAll(".array-element").forEach((el) => {
+                    el.classList.remove("dragging", "drag-over");
+                });
+                draggedElement = null;
+            }
+
+            // Control functions
+            function resizeArray() {
+                const newLength = parseInt(
+                    document.getElementById("arrayLength").value,
+                );
+
+                if (newLength < 0) {
+                    alert("Array length cannot be negative");
+                    return;
+                }
+
+                if (newLength > 20) {
+                    alert("Maximum array length is 20");
+                    document.getElementById("arrayLength").value = 20;
+                    return;
+                }
+
+                const currentLength = arrayData.length;
+
+                if (newLength > currentLength) {
+                    // Add new elements
+                    for (let i = currentLength; i < newLength; i++) {
+                        arrayData.push(i);
+                    }
+                } else if (newLength < currentLength) {
+                    // Remove elements
+                    arrayData = arrayData.slice(0, newLength);
+                }
+
+                renderArray();
+            }
+
+            function randomizeArray() {
+                if (arrayData.length === 0) {
+                    alert(
+                        "Please create an array first by setting a length and clicking Resize",
+                    );
+                    return;
+                }
+
+                arrayData = arrayData.map(() =>
+                    Math.floor(Math.random() * 101),
+                );
+                renderArray();
+            }
+
+            function resetArray() {
+                if (arrayData.length === 0) {
+                    alert(
+                        "Please create an array first by setting a length and clicking Resize",
+                    );
+                    return;
+                }
+
+                arrayData = arrayData.map((_, index) => index);
+                renderArray();
+            }
+
+            function shuffleArray() {
+                if (arrayData.length === 0) {
+                    alert(
+                        "Please create an array first by setting a length and clicking Resize",
+                    );
+                    return;
+                }
+
+                // Fisher-Yates shuffle algorithm
+                for (let i = arrayData.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    if (i !== j) {
+                        [arrayData[i], arrayData[j]] = [
+                            arrayData[j],
+                            arrayData[i],
+                        ];
+                        swapCount++;
+                    }
+                }
+                updateSwapCounter();
+                renderArray();
+            }
+
+            function reverseArray() {
+                if (arrayData.length === 0) {
+                    alert(
+                        "Please create an array first by setting a length and clicking Resize",
+                    );
+                    return;
+                }
+
+                arrayData.reverse();
+                renderArray();
+            }
+
+            function clearArray() {
+                arrayData = [];
+                document.getElementById("arrayLength").value = 0;
+                renderArray();
+            }
+
+            function updateSwapCounter() {
+                document.getElementById("swapCount").textContent = swapCount;
+            }
+
+            function resetSwapCounter() {
+                swapCount = 0;
+                updateSwapCounter();
+            }
+
+            // Initialize the application
+            document.addEventListener("DOMContentLoaded", function () {
+                initializeArray();
+                updateSwapCounter();
+            });
+        </script>
+    </body>
+</html>
