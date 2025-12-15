@@ -1,5 +1,9 @@
 # Array Playground 🔢
 
+Interactive array visualization playground for learning algorithms and data structures.
+
+> **AI Generated Disclosure**: This project was created with assistance from Claude AI. The code, documentation, and features were developed through collaborative prompting and iterative improvements.
+
 A simple, interactive JavaScript application for visualizing and manipulating integer arrays. Perfect for learning array operations, algorithm visualization, or just playing around with data structures.
 
 ## Features
